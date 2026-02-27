@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Seniora IT-konsulter inom systemutveckling, Unix/Linux och databasbaserade webblösningar.">
+  <title>York Consulting AB</title>
+  <link rel="icon" href="img/mini-yc.png" type="image/png">
+
+  <!-- Theme detection: runs before rendering to prevent flash. Light is the default. -->
+  <script>
+    (function () {
+      if (localStorage.getItem('york-theme') === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Film grain: adds tactile depth to flat backgrounds */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      mix-blend-mode: overlay;
+    }
+
+    /* Animated elements start hidden; JS adds .is-visible to trigger transition */
+    [data-animate] {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    [data-animate].is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Skip all motion for users who prefer it */
+    @media (prefers-reduced-motion: reduce) {
+      [data-animate] { opacity: 1; transform: none; transition: none; }
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+
+    /* Subtle hero gradient accent */
+    .hero-section {
+      background: radial-gradient(ellipse 140% 60% at 0% 0%, rgba(168,162,158,0.18) 0%, transparent 60%);
+    }
+    .dark .hero-section {
+      background: radial-gradient(ellipse 140% 60% at 0% 0%, rgba(255,255,255,0.06) 0%, transparent 60%);
+    }
+
+    /* Consultant row: left border slides in on hover */
+    .consultant-row {
+      position: relative;
+      transition: padding-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .consultant-row::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 50%;
+      transform: translateY(-50%) scaleY(0);
+      width: 2px; height: 60%;
+      background: currentColor;
+      opacity: 0.15;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transform-origin: center;
+    }
+    .consultant-row:hover { padding-left: 12px; }
+    .consultant-row:hover::before { transform: translateY(-50%) scaleY(1); }
+
+    /* Theme toggle: rotate on hover */
+    #theme-toggle { transition: transform 0.3s ease, background-color 0.2s, border-color 0.2s, color 0.2s; }
+    #theme-toggle:hover { transform: rotate(12deg); }
+
+    /* Smooth in-page scroll */
+    html { scroll-behavior: smooth; }
+
+    /* Clear focus ring */
+    :focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    /* Background SVG symbol animations */
+    @keyframes symFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-14px); }
+    }
+    @keyframes symDrift {
+      0%, 100% { transform: translate(0, 0) rotate(-0.8deg); }
+      35% { transform: translate(5px, -10px) rotate(0.8deg); }
+      70% { transform: translate(-3px, -5px) rotate(0deg); }
+    }
+    @keyframes symPulse {
+      0%, 100% { opacity: 0.045; }
+      50% { opacity: 0.01; }
+    }
+  </style>
+</head>
+
+<body class="bg-stone-50 text-stone-900 dark:bg-[#111110] dark:text-stone-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col">
+
+  <!-- ===== HEADER ===== -->
+  <header class="sticky top-0 z-50 border-b border-stone-200/60 dark:border-stone-800/60 bg-stone-50/85 dark:bg-[#111110]/85 backdrop-blur-md transition-colors duration-300">
+    <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+
+      <!-- Logotype -->
+      <a href="#" class="flex items-center gap-3 group shrink-0" aria-label="York Consulting AB – startsidan">
+        <img src="img/mini-yc.png" alt="" aria-hidden="true" class="h-7 w-auto opacity-80 group-hover:opacity-100 transition-opacity duration-200">
+        <span class="text-[11px] font-semibold tracking-[0.18em] uppercase text-stone-500 dark:text-stone-400 group-hover:text-stone-900 dark:group-hover:text-stone-100 transition-colors duration-200">York</span>
+      </a>
+
+      <!-- Navigation + theme toggle -->
+      <div class="flex items-center gap-5">
+        <nav aria-label="Sidonavigation">
+          <ul class="flex items-center gap-5 text-[13px]" role="list">
+            <li>
+              <a href="#konsulter" class="text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors duration-200">Konsulter</a>
+            </li>
+            <li>
+              <a href="#kontakt" class="text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors duration-200">Kontakt</a>
+            </li>
+          </ul>
+        </nav>
+
+        <button
+          id="theme-toggle"
+          aria-label="Växla mörkt/ljust tema"
+          class="w-8 h-8 rounded-full flex items-center justify-center border border-stone-200 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 hover:border-stone-300 dark:hover:border-stone-600 hover:text-stone-800 dark:hover:text-stone-200"
+        >
+          <!-- Sun icon – shown in dark mode -->
+          <svg aria-hidden="true" class="hidden dark:block w-[14px] h-[14px]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4.5"/>
+            <path d="M12 2v2m0 16v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M2 12h2m16 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <!-- Moon icon – shown in light mode -->
+          <svg aria-hidden="true" class="block dark:hidden w-[14px] h-[14px]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+
+    <!-- ===== HERO ===== -->
+    <section class="hero-section relative overflow-hidden pt-24 pb-28">
+
+      <!-- Background SVG decorations: programming motifs, aria-hidden -->
+      <div class="absolute inset-0 pointer-events-none select-none text-stone-900 dark:text-stone-100" aria-hidden="true">
+
+        <!-- Circuit trace A: top-right, signal dot travels the path -->
+        <svg class="absolute" style="top:6%;right:4%;opacity:0.07;width:200px;height:120px;" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path id="trace-a" d="M10 110 L10 60 L60 60 L60 20 L130 20 L130 55 L190 55" stroke="currentColor" stroke-width="1" stroke-linecap="round" fill="none"/>
+          <circle cx="10"  cy="60" r="2"   fill="currentColor" opacity="0.45"/>
+          <circle cx="60"  cy="60" r="2"   fill="currentColor" opacity="0.45"/>
+          <circle cx="60"  cy="20" r="2"   fill="currentColor" opacity="0.45"/>
+          <circle cx="130" cy="20" r="2"   fill="currentColor" opacity="0.45"/>
+          <circle cx="130" cy="55" r="2"   fill="currentColor" opacity="0.45"/>
+          <circle r="2.5" fill="currentColor">
+            <animateMotion dur="4s" repeatCount="indefinite" calcMode="linear">
+              <mpath href="#trace-a"/>
+            </animateMotion>
+          </circle>
+        </svg>
+
+        <!-- Circuit trace B: left side, different path -->
+        <svg class="absolute" style="top:38%;left:2%;opacity:0.065;width:150px;height:110px;" viewBox="0 0 150 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path id="trace-b" d="M10 10 L10 55 L75 55 L75 95 L140 95" stroke="currentColor" stroke-width="1" stroke-linecap="round" fill="none"/>
+          <circle cx="10" cy="55" r="1.8" fill="currentColor" opacity="0.45"/>
+          <circle cx="75" cy="55" r="1.8" fill="currentColor" opacity="0.45"/>
+          <circle cx="75" cy="95" r="1.8" fill="currentColor" opacity="0.45"/>
+          <circle r="2" fill="currentColor">
+            <animateMotion dur="3.5s" repeatCount="indefinite" begin="1.8s" calcMode="linear">
+              <mpath href="#trace-b"/>
+            </animateMotion>
+          </circle>
+        </svg>
+
+        <!-- Circuit trace C: bottom area, short horizontal run -->
+        <svg class="absolute" style="bottom:12%;right:30%;opacity:0.055;width:120px;height:70px;" viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path id="trace-c" d="M10 60 L10 30 L55 30 L55 10 L110 10" stroke="currentColor" stroke-width="1" stroke-linecap="round" fill="none"/>
+          <circle cx="10" cy="30" r="1.5" fill="currentColor" opacity="0.45"/>
+          <circle cx="55" cy="30" r="1.5" fill="currentColor" opacity="0.45"/>
+          <circle cx="55" cy="10" r="1.5" fill="currentColor" opacity="0.45"/>
+          <circle r="2" fill="currentColor">
+            <animateMotion dur="3s" repeatCount="indefinite" begin="3s" calcMode="linear">
+              <mpath href="#trace-c"/>
+            </animateMotion>
+          </circle>
+        </svg>
+
+        <!-- { } curly braces -->
+        <svg class="absolute" style="top:30%;right:14%;opacity:0.042;animation:symFloat 9s ease-in-out infinite;" viewBox="0 0 88 52" width="88" height="52">
+          <text font-family="'SF Mono','Fira Code','Cascadia Code',monospace" font-size="34" font-weight="300" fill="currentColor" x="2" y="44">{  }</text>
+        </svg>
+
+        <!-- </> closing tag -->
+        <svg class="absolute" style="top:14%;right:24%;opacity:0.038;animation:symDrift 13s ease-in-out infinite;animation-delay:2s;" viewBox="0 0 76 32" width="76" height="32">
+          <text font-family="'SF Mono','Fira Code','Cascadia Code',monospace" font-size="20" font-weight="300" fill="currentColor" x="2" y="24">&lt;/&gt;</text>
+        </svg>
+
+        <!-- // comment syntax -->
+        <svg class="absolute" style="top:60%;left:5%;opacity:0.042;animation:symPulse 7s ease-in-out infinite;animation-delay:1s;" viewBox="0 0 46 30" width="46" height="30">
+          <text font-family="'SF Mono','Fira Code','Cascadia Code',monospace" font-size="18" font-weight="400" fill="currentColor" x="2" y="22">//</text>
+        </svg>
+
+        <!-- ( ) parentheses -->
+        <svg class="absolute" style="top:56%;right:7%;opacity:0.038;animation:symFloat 11s ease-in-out infinite;animation-delay:3.5s;" viewBox="0 0 54 32" width="54" height="32">
+          <text font-family="'SF Mono','Fira Code','Cascadia Code',monospace" font-size="20" font-weight="300" fill="currentColor" x="2" y="25">( )</text>
+        </svg>
+
+        <!-- >_ terminal prompt -->
+        <svg class="absolute" style="bottom:16%;right:16%;opacity:0.038;animation:symDrift 10s ease-in-out infinite;animation-delay:5s;" viewBox="0 0 52 30" width="52" height="30">
+          <text font-family="'SF Mono','Fira Code','Cascadia Code',monospace" font-size="18" font-weight="400" fill="currentColor" x="2" y="22">&gt;_</text>
+        </svg>
+
+      </div>
+
+      <div class="max-w-4xl mx-auto px-6 relative z-10">
+
+        <p
+          data-animate data-delay="0"
+          class="text-[11px] font-medium tracking-[0.22em] uppercase text-stone-400 dark:text-stone-600 mb-8"
+        >York Consulting AB</p>
+
+        <h1
+          data-animate data-delay="120"
+          class="font-light text-stone-900 dark:text-stone-50 leading-[1.05] tracking-[-0.025em] mb-12"
+          style="font-size: clamp(2.75rem, 7.5vw, 5.25rem);"
+        >
+          Enkelhet<br>är vägen
+        </h1>
+
+        <div class="max-w-[520px] space-y-5">
+          <p
+            data-animate data-delay="280"
+            class="text-[15px] text-stone-600 dark:text-stone-400 leading-[1.75]"
+          >
+            Konsulterna på York kan hjälpa dig med allt från förstudier och utredningar,
+            via systemutveckling till organisation av din IT-miljö.
+            Genom åren har vi skaffat oss mycket stor erfarenhet av Unix och Linux
+            både som utvecklings- och produktionsplattform.
+          </p>
+          <p
+            data-animate data-delay="400"
+            class="text-[15px] text-stone-600 dark:text-stone-400 leading-[1.75]"
+          >
+            Mycket av det vi jobbar med rör Internet och databasbaserade webblösningar.
+            Vår datbasexpertis rör framförallt Oracle men vi har även kunskap om
+            många öppna databaser.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section divider -->
+    <div class="max-w-4xl mx-auto px-6">
+      <hr class="border-stone-200 dark:border-stone-800">
+    </div>
+
+    <!-- ===== CONSULTANTS ===== -->
+    <section id="konsulter" class="py-24 bg-white dark:bg-[#151514]">
+      <div class="max-w-4xl mx-auto px-6">
+
+        <p
+          data-animate data-delay="0"
+          class="text-[11px] font-medium tracking-[0.22em] uppercase text-stone-400 dark:text-stone-600 mb-10"
+        >Våra konsulter</p>
+
+        <ul class="divide-y divide-stone-100 dark:divide-stone-800/80" role="list">
+
+          <li data-animate data-delay="60">
+            <a
+              href="https://www.linkedin.com/in/filipwirefors"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="consultant-row group flex items-center justify-between py-5"
+            >
+              <span class="flex items-center gap-5">
+                <span class="text-[#447dae]/50 dark:text-[#447dae]/40 group-hover:text-[#447dae] transition-colors duration-200">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M2.5 15c0-3.04 2.46-5.5 5.5-5.5s5.5 2.46 5.5 5.5"/></svg>
+                </span>
+                <span class="text-xl font-light text-stone-900 dark:text-stone-100 transition-colors duration-200">Filip Wirefors</span>
+              </span>
+              <span class="flex items-center gap-1.5 text-[11px] text-[#447dae]/50 dark:text-[#447dae]/40 group-hover:text-[#447dae] transition-colors duration-200">
+                LinkedIn
+                <svg aria-hidden="true" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 17L17 7m0 0H7m10 0v10"/></svg>
+              </span>
+            </a>
+          </li>
+
+          <li data-animate data-delay="140">
+            <a
+              href="https://www.linkedin.com/pub/g%C3%B6ran-lindell/2/158/2ba"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="consultant-row group flex items-center justify-between py-5"
+            >
+              <span class="flex items-center gap-5">
+                <span class="text-[#447dae]/50 dark:text-[#447dae]/40 group-hover:text-[#447dae] transition-colors duration-200">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M2.5 15c0-3.04 2.46-5.5 5.5-5.5s5.5 2.46 5.5 5.5"/></svg>
+                </span>
+                <span class="text-xl font-light text-stone-900 dark:text-stone-100 transition-colors duration-200">Göran Lindell</span>
+              </span>
+              <span class="flex items-center gap-1.5 text-[11px] text-[#447dae]/50 dark:text-[#447dae]/40 group-hover:text-[#447dae] transition-colors duration-200">
+                LinkedIn
+                <svg aria-hidden="true" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 17L17 7m0 0H7m10 0v10"/></svg>
+              </span>
+            </a>
+          </li>
+
+          <li data-animate data-delay="220">
+            <a
+              href="https://www.linkedin.com/pub/per-s%C3%B6derberg/9/504/717"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="consultant-row group flex items-center justify-between py-5"
+            >
+              <span class="flex items-center gap-5">
+                <span class="text-[#447dae]/50 dark:text-[#447dae]/40 group-hover:text-[#447dae] transition-colors duration-200">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M2.5 15c0-3.04 2.46-5.5 5.5-5.5s5.5 2.46 5.5 5.5"/></svg>
+                </span>
+                <span class="text-xl font-light text-stone-900 dark:text-stone-100 transition-colors duration-200">Per Söderberg</span>
+              </span>
+              <span class="flex items-center gap-1.5 text-[11px] text-[#447dae]/50 dark:text-[#447dae]/40 group-hover:text-[#447dae] transition-colors duration-200">
+                LinkedIn
+                <svg aria-hidden="true" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 17L17 7m0 0H7m10 0v10"/></svg>
+              </span>
+            </a>
+          </li>
+
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer id="kontakt" class="border-t border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900/50 transition-colors duration-300">
+    <div class="max-w-4xl mx-auto px-6 py-16">
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-10 sm:gap-8">
+
+        <!-- Adress -->
+        <div data-animate data-delay="0">
+          <h2 class="text-[11px] font-medium tracking-[0.22em] uppercase text-stone-400 dark:text-stone-600 mb-5">Adress</h2>
+          <address class="not-italic text-[14px] text-stone-600 dark:text-stone-400 space-y-1.5 leading-relaxed">
+            <p>York Consulting AB</p>
+            <p>Box 3612</p>
+            <p>103 59 Stockholm</p>
+          </address>
+        </div>
+
+        <!-- Kontakt -->
+        <div data-animate data-delay="100">
+          <h2 class="text-[11px] font-medium tracking-[0.22em] uppercase text-stone-400 dark:text-stone-600 mb-5">Kontakt</h2>
+          <address class="not-italic text-[14px] text-stone-600 dark:text-stone-400 space-y-1.5 leading-relaxed">
+            <p>
+              <a href="mailto:info@york.se" class="hover:text-stone-900 dark:hover:text-stone-200 underline underline-offset-2 decoration-stone-300/60 dark:decoration-stone-700/60 transition-colors duration-200">info@york.se</a>
+            </p>
+            <p>
+              <a href="tel:+4686561000" class="hover:text-stone-900 dark:hover:text-stone-200 transition-colors duration-200">08-656 10 00</a>
+            </p>
+          </address>
+        </div>
+
+        <!-- Annat -->
+        <div data-animate data-delay="200">
+          <h2 class="text-[11px] font-medium tracking-[0.22em] uppercase text-stone-400 dark:text-stone-600 mb-5">Annat</h2>
+          <address class="not-italic text-[14px] text-stone-600 dark:text-stone-400 space-y-1.5 leading-relaxed">
+            <p>Org-id: 556643-7389</p>
+            <p>BankGiro: 5631-8926</p>
+          </address>
+        </div>
+
+      </div>
+
+      <!-- Copyright -->
+      <div class="mt-14 pt-6 border-t border-stone-200 dark:border-stone-800">
+        <p class="text-[12px] text-stone-400 dark:text-stone-700">Copyright &copy; 2026 york.se</p>
+      </div>
+
+    </div>
+  </footer>
+
+  <script src="assets/main.js"></script>
+</body>
+</html>
